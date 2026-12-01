@@ -1,21 +1,266 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="card auth-box">
-    <h2>Log In to NutriSync</h2>
-    <form id="login-form">
-        <div class="form-group">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" required>
+<style>
+    header, footer {
+        display: none;
+    }
+    .container {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+    }
+    #alert-box {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 100;
+        min-width: 300px;
+        max-width: 90%;
+        margin: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .auth-split {
+        display: flex;
+        min-height: 100vh;
+        width: 100%;
+        background-color: var(--bg-card);
+    }
+    .auth-left {
+        width: 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 40px 48px;
+        position: relative;
+        background-color: var(--bg-card);
+    }
+    .auth-theme-btn {
+        position: absolute;
+        top: 24px;
+        left: 24px;
+    }
+    .auth-content {
+        width: 100%;
+        max-width: 420px;
+        margin: auto;
+        padding: 32px 0;
+    }
+    .auth-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+    .auth-brand {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 10px;
+    }
+    .auth-header h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    .auth-header p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+    .auth-form .form-group {
+        margin-bottom: 20px;
+    }
+    .auth-form label {
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    .label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+    .label-row label {
+        margin-bottom: 0;
+    }
+    .forgot-link {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        text-decoration: none;
+    }
+    .forgot-link:hover {
+        color: var(--accent-highlight);
+    }
+    .auth-form input {
+        height: 48px;
+        padding: 0 16px;
+        font-size: 0.9rem;
+    }
+    .password-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    .password-wrap input {
+        padding-right: 44px;
+    }
+    .toggle-pass-btn {
+        position: absolute;
+        right: 12px;
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+    }
+    .toggle-pass-btn:hover {
+        color: var(--text-primary);
+    }
+    .toggle-pass-btn .material-symbols-outlined {
+        font-size: 20px;
+    }
+    .auth-submit-btn {
+        height: 48px;
+        margin-top: 8px;
+        font-size: 1rem;
+    }
+    .auth-footer-note {
+        text-align: center;
+        font-size: 0.75rem;
+        color: var(--text-footer);
+        padding-top: 24px;
+    }
+    .auth-right {
+        width: 50%;
+        padding: 20px;
+        background-color: var(--bg-card);
+        display: flex;
+    }
+    .auth-image-box {
+        width: 100%;
+        height: 100%;
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+        background-color: var(--bg-page);
+    }
+    .auth-image-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .auth-image-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.25), transparent 45%);
+        pointer-events: none;
+    }
+    @media (max-width: 1024px) {
+        .auth-left {
+            width: 100%;
+            padding: 32px 24px;
+        }
+        .auth-right {
+            display: none;
+        }
+    }
+</style>
+
+<div class="auth-split">
+    <div class="auth-left">
+        <button type="button" id="auth-theme-toggle" class="theme-toggle auth-theme-btn" aria-label="Toggle dark mode">
+            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+        </button>
+
+        <div class="auth-content">
+            <div class="auth-header">
+                <div class="auth-brand">
+                    <span class="brand-primary">Nutri</span><span class="brand-secondary">Sync</span>
+                </div>
+                <h1>Welcome Back</h1>
+                <p>Enter your credentials to access your dashboard.</p>
+            </div>
+
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="name@domain.com" autocomplete="email" required>
+                </div>
+
+                <div class="form-group">
+                    <div class="label-row">
+                        <label for="password">Password</label>
+                        <!-- <a href="#" class="forgot-link">Forgot password?</a> -->
+                    </div>
+                    <div class="password-wrap">
+                        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                        <button type="button" id="toggle-password" class="toggle-pass-btn" aria-label="Toggle password visibility">
+                            <span class="material-symbols-outlined" id="eye-icon">visibility</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn auth-submit-btn">Log In</button>
+
+                <p class="link-text">
+                    New to NutriSync? <a href="{{ url_for('auth.signup_page') }}">Create an account</a>
+                </p>
+            </form>
         </div>
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" required>
+
+        <p class="auth-footer-note">© 2026 NutriSync. All rights reserved.</p>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-image-box">
+            <img src="{{ url_for('static', filename='images/bg.jpg') }}" alt="Nutritious superfoods and fresh ingredients selection">
+            <div class="auth-image-overlay"></div>
         </div>
-        <button type="submit" class="btn">Log In</button>
-    </form>
-    <p class="link-text">New to NutriSync? <a href="{{ url_for('auth.signup_page') }}">Create an account</a></p>
+    </div>
 </div>
 {% endblock %}
+
 {% block scripts %}
+<script>
+    const authThemeBtn = document.getElementById("auth-theme-toggle");
+    if (authThemeBtn) {
+        authThemeBtn.addEventListener("click", function () {
+            document.body.classList.toggle("dark");
+            const isDark = document.body.classList.contains("dark");
+            localStorage.setItem("nutrisync-theme", isDark ? "dark" : "light");
+        });
+    }
+
+    const toggleBtn = document.getElementById("toggle-password");
+    const passInput = document.getElementById("password");
+    const eyeIcon = document.getElementById("eye-icon");
+    if (toggleBtn && passInput && eyeIcon) {
+        toggleBtn.addEventListener("click", function () {
+            const isPassword = passInput.getAttribute("type") === "password";
+            passInput.setAttribute("type", isPassword ? "text" : "password");
+            eyeIcon.textContent = isPassword ? "visibility_off" : "visibility";
+        });
+    }
+</script>
 <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 {% endblock %}
