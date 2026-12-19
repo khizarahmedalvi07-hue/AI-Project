@@ -222,6 +222,23 @@
         padding: 16px;
         margin-top: 14px;
         margin-bottom: 14px;
+        overflow: hidden;
+    }
+    /* Crisp GPU-accelerated left-to-right chart reveal */
+    #weightProgressChart {
+        clip-path: inset(0 100% 0 0);
+        will-change: clip-path;
+    }
+    #weightProgressChart.chart-reveal {
+        animation: chartRevealLTR 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes chartRevealLTR {
+        from {
+            clip-path: inset(0 100% 0 0);
+        }
+        to {
+            clip-path: inset(0 0 0 0);
+        }
     }
     @media (max-width: 1024px) {
         .kpi-strip {
@@ -348,5 +365,94 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    (function () {
+        const OriginalChart = window.Chart;
+        if (!OriginalChart) return;
+
+        window.Chart = function (item, config) {
+            const canvas = typeof item === 'string'
+                ? document.getElementById(item)
+                : (item && item.canvas ? item.canvas : item);
+
+            if (canvas && canvas.id === 'weightProgressChart' && config) {
+                config.options = config.options || {};
+                // Disable heavy JS per-frame chart animation so canvas renders crisp immediately
+                config.options.animation = false;
+
+                const chart = new OriginalChart(item, config);
+
+                // Trigger smooth GPU-accelerated CSS wipe from left to right (2s)
+                canvas.classList.remove('chart-reveal');
+                void canvas.offsetWidth;
+                canvas.classList.add('chart-reveal');
+
+                return chart;
+            }
+
+            return new OriginalChart(item, config);
+        };
+
+        Object.setPrototypeOf(window.Chart, OriginalChart);
+        window.Chart.prototype = OriginalChart.prototype;
+    })();
+</script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+    (function () {
+        const kpiIds = ['target-kcal', 'eaten-kcal', 'burned-kcal', 'remaining-kcal'];
+        const duration = 5000;
+
+        function animateKpiValue(el, observer) {
+            const rawText = el.textContent.trim();
+            const match = rawText.match(/^(-?[\d,]+(?:\.\d+)?)(.*)$/);
+            if (!match) return;
+
+            const target = parseFloat(match[1].replace(/,/g, ''));
+            const decimals = (match[1].split('.')[1] || '').length;
+            const suffix = match[2] || ' kcal';
+
+            if (Number.isNaN(target) || el.dataset.lastTarget === String(target)) return;
+            el.dataset.lastTarget = String(target);
+
+            // Disconnect observer while animating to prevent feedback loops
+            observer.disconnect();
+
+            const startTime = performance.now();
+
+            function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = target * eased;
+
+                el.textContent = (decimals > 0
+                    ? current.toFixed(decimals)
+                    : Math.round(current).toLocaleString()) + suffix;
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    el.textContent = (decimals > 0
+                        ? target.toFixed(decimals)
+                        : Math.round(target).toLocaleString()) + suffix;
+                    observer.observe(el, { childList: true, characterData: true, subtree: true });
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        kpiIds.forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+
+            const observer = new MutationObserver(() => animateKpiValue(el, observer));
+            observer.observe(el, { childList: true, characterData: true, subtree: true });
+
+            if (!el.textContent.includes('--')) {
+                animateKpiValue(el, observer);
+            }
+        });
+    })();
+</script>
 {% endblock %}

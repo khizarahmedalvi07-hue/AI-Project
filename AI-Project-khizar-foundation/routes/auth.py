@@ -11,7 +11,7 @@ def index():
         if not current_user.onboarding_complete:
             return redirect(url_for("auth.onboarding_page"))
         return redirect(url_for("auth.dashboard_page"))
-    return redirect(url_for("auth.login_page"))
+    return render_template("landing.html")
 
 
 @auth_bp.route("/signup", methods=["GET"])
@@ -46,7 +46,7 @@ def dashboard_page():
 @login_required
 def logout():
     logout_user()
-    return redirect(url_for("auth.login_page"))
+    return redirect(url_for("auth.index"))
 
 
 @auth_bp.route("/api/auth/signup", methods=["POST"])

@@ -1,0 +1,93 @@
+<style>
+   .icon-grid-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+    grid-auto-rows: 36px;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: auto;
+    will-change: transform;
+    contain: strict;
+}
+    .icon-grid-bg .grid-icon {
+        width: 36px;
+        height: 36px;
+        padding: 11px;
+        box-sizing: border-box;
+        color: var(--grid-icon-color);
+        transition: color 0.15s ease, transform 0.15s ease, filter 0.15s ease;
+        cursor: default;
+    }
+    .icon-grid-bg .grid-icon.is-active {
+        color: var(--grid-icon-hover);
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 4px var(--grid-icon-glow));
+    }
+</style>
+
+<div class="icon-grid-bg" id="iconGrid" aria-hidden="true"></div>
+
+<script>
+    (function () {
+        const grid = document.getElementById('iconGrid');
+        if (!grid) return;
+
+        const dumbbellSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="grid-icon"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></svg>`;
+        const utensilsSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="grid-icon"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></svg>`;
+
+        const cellSize = 36;
+        const hoverRadius = 25;
+        let iconCenters = [];
+
+        function buildGrid() {
+            const cols = Math.ceil(window.innerWidth / cellSize) + 1;
+            const rows = Math.ceil(window.innerHeight / cellSize) + 1;
+            let html = '';
+
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    html += (row + col) % 2 === 0 ? dumbbellSVG : utensilsSVG;
+                }
+            }
+            grid.innerHTML = html;
+
+            iconCenters = Array.from(grid.querySelectorAll('.grid-icon')).map(el => {
+                const rect = el.getBoundingClientRect();
+                return {
+                    el,
+                    x: rect.left + rect.width / 2,
+                    y: rect.top + rect.height / 2
+                };
+            });
+        }
+
+        document.addEventListener('mousemove', function (e) {
+            const mx = e.clientX;
+            const my = e.clientY;
+            const radiusSq = hoverRadius * hoverRadius;
+
+            for (let i = 0; i < iconCenters.length; i++) {
+                const icon = iconCenters[i];
+                const dx = mx - icon.x;
+                const dy = my - icon.y;
+                if (dx * dx + dy * dy <= radiusSq) {
+                    icon.el.classList.add('is-active');
+                } else {
+                    icon.el.classList.remove('is-active');
+                }
+            }
+        });
+
+        document.addEventListener('mouseleave', function () {
+            for (let i = 0; i < iconCenters.length; i++) {
+                iconCenters[i].el.classList.remove('is-active');
+            }
+        });
+
+        buildGrid();
+        window.addEventListener('resize', buildGrid);
+    })();
+</script>

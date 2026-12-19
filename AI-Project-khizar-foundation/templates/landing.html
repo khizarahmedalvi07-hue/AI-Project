@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriSync — AI-Powered Pakistani Calorie & Fitness Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="#">
+                <span class="brand-nutri">Nutri</span><span class="brand-sync">Sync</span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#ai-scanner">AI Scanner</a>
+                <a href="#meal-plans">Meal Plans</a>
+                <a href="#how-it-works">How It Works</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a class="btn-primary" href="{{ url_for('auth.signup_page') }}">Get Started</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <h1>Track Smarter. Eat Desi. Reach Your Goals.</h1>
+                    <p>NutriSync combines dual-angle AI food scanning, culturally tailored Pakistani meal plans, personalized workouts, and ML-powered weight timeline predictions in one clean dashboard.</p>
+                    <div>
+                        <a class="btn-primary btn-lg" href="{{ url_for('auth.signup_page') }}">Create Free Account →</a>
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="hero-card">
+                        <div class="hero-card-top">
+                            <div>
+                                <p class="label-xs">Daily Target</p>
+                                <p class="kcal-big">1,737 <span>kcal</span></p>
+                            </div>
+                            <p class="trend-green">64 kg → 62.0 kg</p>
+                        </div>
+
+                        <div class="hero-mini-grid">
+                            <div class="mini-box">
+                                <div class="mini-box-header">
+                                    <span class="trend-green">AI Food Scanner</span>
+                                    <span class="material-symbols-outlined trend-green">photo_camera</span>
+                                </div>
+                                <strong>Dual-Angle Ready</strong>
+                                <p>Top + Side portion estimation</p>
+                            </div>
+
+                            <div class="mini-box">
+                                <div class="mini-box-header">
+                                    <span class="label-xs">Desi Meal Plan</span>
+                                    <span class="material-symbols-outlined label-xs">lunch_dining</span>
+                                </div>
+                                <strong>Daal Chawal & Raita</strong>
+                                <p>520 kcal · 24g protein</p>
+                            </div>
+                        </div>
+
+                        <div class="mini-box">
+                            <div class="mini-box-header">
+                                <span>Weight Progress & Timeline</span>
+                                <span class="trend-green">-0.5 kg / wk</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-strip">
+            <div class="container stats-grid">
+                <div class="stat-item">100+ Pakistani Dishes Mapped</div>
+                <div class="stat-item">2-Angle AI Food Vision</div>
+                <div class="stat-item">ML-Powered Meal & Workout Plans</div>
+                <div class="stat-item">Real-Time Timeline Predictions</div>
+            </div>
+        </section>
+
+        <section class="features" id="features">
+            <div class="container">
+                <div class="features-header">
+                    <div>
+                        <p class="eyebrow">Edition 01 · Metabolic Architecture</p>
+                        <h2>Built for Desi Kitchens & Real Schedules</h2>
+                    </div>
+                    <p>Every module is engineered around authentic Pakistani meals, home or gym workouts, and transparent metabolic math.</p>
+                </div>
+
+                <div class="bento-grid">
+                    <div class="bento-card span-7 border-r" id="ai-scanner">
+                        <div>
+                            <div class="bento-card-meta">
+                                <span>01 / Dual-Angle Vision</span>
+                                <span class="material-symbols-outlined">center_focus_strong</span>
+                            </div>
+                            <h3>AI Food Scanner & Meal Logs</h3>
+                            <p>Upload a Top Photo & Side Photo of your plate. NutriSync automatically detects dishes like Chicken Biryani, estimates portion depth, and logs calories in seconds.</p>
+                        </div>
+
+                        <div class="bento-photo">
+                            <img src="{{ url_for('static', filename='images/biryani.jpg') }}" alt="Chicken Biryani scan preview">
+                            <div class="photo-scrim"></div>
+                            <div class="scan-frame"></div>
+                            <div class="scan-badge">
+                                <span>Top + Side Angle</span>
+                                <strong>480 KCAL</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-card span-5" id="meal-plans">
+                        <div>
+                            <div class="bento-card-meta">
+                                <span>02 / Calibrated Desi Menus</span>
+                            </div>
+                            <h3>Pakistani Meal Recommendations</h3>
+                            <p>Nutrient-dense breakfast, lunch, and dinner plans calibrated to your daily calorie target.</p>
+                        </div>
+
+                        <div class="bento-photo bento-photo-sm">
+                            <img src="{{ url_for('static', filename='images/omlette.jpg') }}" alt="Daal Chawal, Raita, and Seekh Kebabs">
+                        </div>
+
+                        <div class="dark-panel">
+                            <div class="meal-row">
+                                <span>Breakfast</span>
+                                <strong>Anda Paratha — 410 KCAL</strong>
+                            </div>
+                            <div class="meal-row">
+                                <span>Lunch</span>
+                                <strong>Chicken Karahi & Roti — 620 KCAL</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-card span-5 border-r no-border-b">
+                        <div>
+                            <div class="bento-card-meta">
+                                <span>03 / Mon–Sun Training</span>
+                            </div>
+                            <h3>Daily Steps & Workout Logs</h3>
+                            <p>Interactive Mon–Sun tracker, step counter, and personalized bodyweight or gym workout checklists.</p>
+                        </div>
+
+                        <div class="bento-photo bento-photo-sm">
+                            <img src="{{ url_for('static', filename='images/screen.jpg') }}" alt="Dumbbells and yoga mat">
+                            <div class="photo-scrim"></div>
+                            <p class="photo-label">Home & Gym</p>
+                        </div>
+
+                        <div class="dark-panel panel-pad">
+                            <p class="eyebrow" style="margin-bottom: 6px;">Bodyweight & Gym Routines</p>
+                            <p>Structured daily checklists for home or gym sessions, tracking sets, reps, and active minutes.</p>
+                        </div>
+                    </div>
+
+                    <div class="bento-card span-7 no-border-b">
+                        <div>
+                            <div class="bento-card-meta">
+                                <span>04 / Linear Regression Forecast</span>
+                            </div>
+                            <h3>Weight Progress & Timeline Prediction</h3>
+                            <p>Watch your steady downward trend (64 kg → 62.0 kg) with real-time linear regression predicting how many weeks remain to reach your goal.</p>
+                        </div>
+
+                        <div class="dark-panel panel-pad">
+                            <div class="forecast-grid">
+                                <div>
+                                    <p class="eyebrow">Current Pace</p>
+                                    <p class="forecast-val">-0.5 KG/WK</p>
+                                </div>
+                                <div>
+                                    <p class="eyebrow">Estimate</p>
+                                    <p class="forecast-val">4 WEEKS</p>
+                                </div>
+                            </div>
+                            <div class="forecast-bottom">
+                                <div>
+                                    <p class="eyebrow">Trend</p>
+                                    <p class="forecast-val">64 KG → 62.0 KG</p>
+                                </div>
+                                <p>Linear regression models your daily weigh-ins against calorie intake to forecast your target date.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="visual-split">
+            <div class="split-block">
+                <img src="{{ url_for('static', filename='images/bg.jpg') }}" alt="Fresh Pakistani cooking ingredients">
+                <div class="split-scrim"></div>
+                <p class="split-title">Eat What You Love</p>
+            </div>
+            <div class="split-block">
+                <img src="{{ url_for('static', filename='images/equipment.jpg') }}" alt="Gym weights and barbells">
+                <div class="split-scrim"></div>
+                <p class="split-title">Train Anywhere</p>
+            </div>
+        </section>
+
+        <section class="how-it-works" id="how-it-works">
+            <div class="container">
+                <h2>Three Simple Steps to Sync Your Nutrition</h2>
+
+                <div class="waterfall-wrap" id="waterfall-timeline">
+                    <div class="waterfall-track" aria-hidden="true">
+                        <div class="waterfall-fill" id="waterfall-fill"></div>
+                    </div>
+
+                    <div class="wf-step" data-threshold="0.1">
+                        <div class="wf-node"></div>
+                        <article class="wf-card">
+                            <div class="step-head">
+                                <span class="step-label">01 — Create Account</span>
+                                <span class="material-symbols-outlined">person_add</span>
+                            </div>
+                            <p>Sign up in seconds with a clean, distraction-free onboarding flow.</p>
+                            <div class="step-img">
+                                <img src="{{ url_for('static', filename='images/bg.jpg') }}" alt="Fresh superfoods">
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="wf-step" data-threshold="0.45">
+                        <div class="wf-node"></div>
+                        <article class="wf-card">
+                            <div class="step-head">
+                                <span class="step-label">02 — Complete Profile</span>
+                                <span class="material-symbols-outlined">tune</span>
+                            </div>
+                            <p>Enter age, height, weight, goal, gym access, and activity level for precise targets.</p>
+                            <div class="step-box">
+                                <div class="step-row">
+                                    <span>Goal: Weight Loss</span>
+                                    <span class="trend-green">62 kg</span>
+                                </div>
+                                <div class="step-row" style="font-weight: 400; opacity: 0.8;">
+                                    <span>Gym Access: Home</span>
+                                    <span>Moderately Active</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="wf-step" data-threshold="0.8">
+                        <div class="wf-node"></div>
+                        <article class="wf-card">
+                            <div class="step-head">
+                                <span class="step-label">03 — Track & Predict</span>
+                                <span class="material-symbols-outlined">monitoring</span>
+                            </div>
+                            <p>Scan meals, check off workouts, and watch your ML weight timeline update live.</p>
+                            <div class="step-box">
+                                <div class="step-row" style="align-items: center;">
+                                    <div>
+                                        <p class="label-xs">Daily Target</p>
+                                        <p class="kcal-big trend-green" style="font-size: 1.3rem;">1,737 kcal</p>
+                                    </div>
+                                    <span class="material-symbols-outlined trend-green">verified</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta" id="cta">
+            <div class="container">
+                <h2>Ready to Sync Your Nutrition?</h2>
+                <p>Join thousands across Pakistan tracking smarter with AI food vision, desi meal plans, and real-time weight predictions.</p>
+                <a class="btn-cream" href="{{ url_for('auth.signup_page') }}">Start Free Today →</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>© 2026 NutriSync. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const waterfall = document.getElementById('waterfall-timeline');
+        const waterfallFill = document.getElementById('waterfall-fill');
+        const wfSteps = document.querySelectorAll('.wf-step');
+
+        let wfTicking = false;
+        function updateWaterfall() {
+            if (!waterfall || !waterfallFill) return;
+            const rect = waterfall.getBoundingClientRect();
+            const triggerLine = window.innerHeight * 0.72;
+            const rawProgress = (triggerLine - rect.top) / rect.height;
+            const progress = Math.max(0, Math.min(1, rawProgress));
+
+            waterfallFill.style.height = `${(progress * 100).toFixed(2)}%`;
+
+            wfSteps.forEach((step) => {
+                const threshold = parseFloat(step.dataset.threshold) || 0;
+                if (progress >= threshold) {
+                    step.classList.add('is-active');
+                } else {
+                    step.classList.remove('is-active');
+                }
+            });
+
+            wfTicking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!wfTicking) {
+                requestAnimationFrame(updateWaterfall);
+                wfTicking = true;
+            }
+        }, { passive: true });
+
+        updateWaterfall();
+    </script>
+</body>
+</html>

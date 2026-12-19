@@ -176,3 +176,32 @@ Suggested branch names:
 - `rayyan-tracking` — Portion 2 (BMR/TDEE, Steps & Workout Tracking)
 - `manuchahr-ml` — Portion 3 (KNN Exercises & Random Forest Meal Plans)
 - `umer-vision` — Portion 4 (YOLOv8, Gemini/Groq & Linear Regression)
+
+
+---
+
+## Changelog (Portion 1 Updates — Khizar (UI Update Post Mid-Term))
+
+### Backend & Routes (`routes/auth.py`)
+- **Landing route (`GET /`):** Now renders the standalone `landing.html` for logged-out users and redirects authenticated users to `/onboarding` or `/dashboard`.
+- **Logout route (`GET /logout`):** Added `@login_required` logout endpoint that redirects back to `/`.
+- **Weight deletion (`DELETE /api/weight/<int:entry_id>`):** Added endpoint to delete a specific `WeightHistory` record owned by the current user (`200` on success, `404` if not found).
+- **Session hardening:** Added `session.clear()` before `login_user(user)` on both `/api/auth/signup` and `/api/auth/login`.
+- **Log ordering:** `/api/logs` now returns `food_logs` ordered newest-first (`desc`) and `weight_history` ordered oldest-first (`asc`).
+
+### Landing Page (`templates/landing.html`, `static/css/landing.css`, `static/images/`)
+- **Standalone layout:** Built as a self-contained entry page (does not extend `base.html`) with a fixed light theme—the dark mode toggle button and its JavaScript were removed so the scroll animation runs without errors.
+- **Waterfall timeline animation:** Added a scroll-driven `#waterfall-timeline` progress line (`#waterfall-fill`) that activates the three `.wf-step` cards at scroll thresholds `0.1`, `0.45`, and `0.8`.
+- **Local image assets:** Added `static/images/` (`biryani.jpg`, `omlette.jpg`, `screen.jpg`, `bg.jpg`, `equipment.jpg`).
+
+### Base Layout & Background (`templates/base.html`, `templates/bgDotGrid.html`)
+- **Interactive icon grid (`bgDotGrid.html`):** Included inside `base.html` via `{% include 'bgDotGrid.html' %}` to render a full-viewport `36px` alternating dumbbell/utensils SVG grid that highlights and glows near the cursor (`25px` radius) and adapts to both light and dark themes.
+- **Theme toggle transition:** `base.html` persists light/dark mode in `localStorage` (`nutrisync-theme`) and uses a `500ms` left-to-right `document.startViewTransition` clip-path wipe animation.
+- **Auth-aware navigation:** Header displays `Dashboard`, `Profile`, `Logout`, and user avatar when signed in, or `Login` and `Sign Up` when signed out.
+
+### Dashboard Animations (`templates/dashboard.html`)
+- **KPI count-up animation:** Added a `MutationObserver` + `requestAnimationFrame` counter that smoothly animates `#target-kcal`, `#eaten-kcal`, `#burned-kcal`, and `#remaining-kcal` from `0` to their API values over **5 seconds** (`5000ms`).
+- **Weight chart reveal:** Wrapped `window.Chart` (Chart.js CDN) to disable laggy per-point JS animations on `#weightProgressChart` and instead apply a smooth, GPU-accelerated **5-second** left-to-right CSS `clip-path` wipe (`chartRevealLTR`). All existing DOM IDs remain unchanged so `static/js/dashboard.js` and teammate endpoints work as before.
+
+### Documentation (`README.md`)
+- Fixed Markdown link formatting inside the `git clone` bash block.

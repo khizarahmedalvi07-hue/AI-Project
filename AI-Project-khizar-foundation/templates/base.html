@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-page: #f4f4f2;
+            --bg-page: #f9fafb;
             --bg-card: #ffffff;
             --bg-subtle: #faf7f2;
             --bg-info: #faf7f2;
@@ -37,6 +37,9 @@
             --toggle-border: rgba(17, 24, 39, 0.3);
             --toggle-color: #111827;
             --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --grid-icon-color: rgba(17, 24, 39, 0.043);
+            --grid-icon-hover: #23533ecc;
+            --grid-icon-glow: rgba(35, 83, 62, 0.25);
         }
         body.dark {
             --bg-page: #121212;
@@ -66,21 +69,34 @@
             --toggle-border: #333333;
             --toggle-color: #b58963;
             --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --grid-icon-color: rgba(163, 158, 152, 0.042);
+            --grid-icon-hover: #349b6e;
+            --grid-icon-glow: rgba(52, 155, 110, 0.5);
         }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
+        ::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+    z-index: 9999;
+    will-change: clip-path;
+}
         body {
-            background-color: var(--bg-page);
-            color: var(--text-primary);
-            font-family: 'DM Sans', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            transition: background-color 0.2s, color 0.2s;
-        }
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
         header {
             position: sticky;
             top: 0;
@@ -170,11 +186,17 @@
             font-size: 18px;
         }
         .container {
+            position: relative;
+            z-index: 1;
             width: 100%;
             max-width: 1280px;
             margin: 0 auto;
             padding: 28px 32px;
             flex: 1;
+            pointer-events: none;
+        }
+        .container > * {
+            pointer-events: auto;
         }
         .card {
             background-color: var(--bg-card);
@@ -254,6 +276,8 @@
             text-decoration: none;
         }
         footer {
+            position: relative;
+            z-index: 1;
             background-color: var(--bg-page);
             border-top: 1px solid var(--border-main);
             padding: 16px 32px;
@@ -270,21 +294,27 @@
     </style>
 </head>
 <body>
+    {% include 'bgDotGrid.html' %}
+
     <header>
         <a class="brand" href="{{ url_for('auth.dashboard_page') if current_user.is_authenticated else url_for('auth.login_page') }}">
             <span class="brand-primary">Nutri</span><span class="brand-secondary">Sync</span>
         </a>
         <div class="nav-right">
             <nav class="nav-links">
-                {% if current_user.is_authenticated %}
-                    <a href="{{ url_for('auth.dashboard_page') }}">Dashboard</a>
-                    <a href="{{ url_for('auth.onboarding_page') }}">Profile</a>
-                    <a href="{{ url_for('auth.logout') }}">Logout</a>
-                {% else %}
-                    <a href="{{ url_for('auth.login_page') }}">Login</a>
-                    <a href="{{ url_for('auth.signup_page') }}">Sign Up</a>
-                {% endif %}
-            </nav>
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('auth.dashboard_page') }}"
+           class="{{ 'active' if request.endpoint == 'auth.dashboard_page' }}">Dashboard</a>
+        <a href="{{ url_for('auth.onboarding_page') }}"
+           class="{{ 'active' if request.endpoint == 'auth.onboarding_page' }}">Profile</a>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    {% else %}
+        <a href="{{ url_for('auth.login_page') }}"
+           class="{{ 'active' if request.endpoint == 'auth.login_page' }}">Login</a>
+        <a href="{{ url_for('auth.signup_page') }}"
+           class="{{ 'active' if request.endpoint == 'auth.signup_page' }}">Sign Up</a>
+    {% endif %}
+</nav>
             <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
                 <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -320,13 +350,47 @@
 
     <script>
         if (localStorage.getItem('nutrisync-theme') === 'dark') {
-            document.body.classList.add('dark');
-        }
-        document.getElementById('theme-toggle').addEventListener('click', function () {
-            document.body.classList.toggle('dark');
-            const isDark = document.body.classList.contains('dark');
-            localStorage.setItem('nutrisync-theme', isDark ? 'dark' : 'light');
-        });
+    document.body.classList.add('dark');
+}
+
+document.getElementById('theme-toggle').addEventListener('click', function (event) {
+    const toggleTheme = () => {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('nutrisync-theme', isDark ? 'dark' : 'light');
+    };
+
+    if (!document.startViewTransition) {
+        toggleTheme();
+        return;
+    }
+
+    const rect = this.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = document.startViewTransition(toggleTheme);
+
+    transition.ready.then(() => {
+        document.documentElement.animate(
+            {
+                clipPath: [
+    'inset(0 100% 0 0)',
+    'inset(0 0 0 0)'
+]
+            },
+            {
+                duration: 500,
+                easing: 'ease-in-out',
+                pseudoElement: '::view-transition-new(root)'
+            }
+        );
+    });
+});
     </script>
 
     {% block scripts %}{% endblock %}
